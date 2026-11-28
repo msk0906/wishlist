@@ -5,6 +5,9 @@
 
 Web ページ（GitHub Pages）で見やすく表示されます。
 
+- 自分用: https://msk0906.github.io/wishlist/
+- 自宅用: https://msk0906.github.io/wishlist/home.html
+
 ## 追加・編集のしかた
 
 1. GitHub で `lists/me.md`（自分用）か `lists/home.md`（自宅用）を開く
