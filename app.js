@@ -19,6 +19,8 @@ function budgetText(i) {
 // メモ内の URL をリンクにする
 const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
+const isUrl = u => /^https?:\/\/\S+$/.test(u);
+
 function parse(md) {
   md = md.replace(/<!--[\s\S]*?-->/g, "");
   const groups = [];
@@ -27,15 +29,25 @@ function parse(md) {
     const h = line.match(/^##\s+(.+)/);
     if (h) { if (cur.items.length || cur.title) groups.push(cur); cur = { title: h[1].trim(), items: [] }; continue; }
     const m = line.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.+)/);
-    if (!m) continue;
-    const [name = "", budget = "", ...rest] = m[2].split("|").map(s => s.trim());
-    cur.items.push({
-      done: m[1] !== " ",
-      star: name.startsWith("★"),
-      name: name.replace(/^★\s*/, ""),
-      ...parseBudget(budget),
-      memo: rest.join(" | ").trim(),
-    });
+    if (m) {
+      const [name = "", budget = "", ...rest] = m[2].split("|").map(s => s.trim());
+      const memo = rest.join(" | ").trim();
+      cur.items.push({
+        done: m[1] !== " ",
+        star: name.startsWith("★"),
+        name: name.replace(/^★\s*/, ""),
+        ...parseBudget(budget),
+        memo: memo ? [memo] : [], urls: [], good: [], bad: [],
+      });
+      continue;
+    }
+    // 直前のアイテムにぶら下がる行:  - URL: / - 良い: / - 悪い: / - メモ:
+    const sub = line.match(/^\s+[-*]\s+(URL|url|良い|悪い|メモ)\s*[:：]\s*(.*)$/);
+    const last = cur.items[cur.items.length - 1];
+    if (sub && last && sub[2].trim()) {
+      const key = { URL: "urls", url: "urls", 良い: "good", 悪い: "bad", メモ: "memo" }[sub[1]];
+      last[key].push(sub[2].trim());
+    }
   }
   groups.push(cur);
   return groups.filter(g => g.items.length);
@@ -62,25 +74,21 @@ function render(groups) {
             <span class="name">${i.star ? '<span class="badge">優先</span>' : ""}${esc(i.name)}</span>
             <span class="price">${budgetText(i)}</span>
           </div>
-          ${i.memo ? `<div class="memo">${linkify(i.memo)}</div>` : ""}
+          ${i.memo.map(t => `<div class="memo">${linkify(t)}</div>`).join("")}
+          ${i.good.length || i.bad.length ? `<ul class="points">${
+            i.good.map(t => `<li class="good">${esc(t)}</li>`).join("") +
+            i.bad.map(t => `<li class="bad">${esc(t)}</li>`).join("")}</ul>` : ""}
+          ${i.urls.some(isUrl) ? `<div class="links">${
+            i.urls.filter(isUrl).map((u, n, a) =>
+              `<a href="${esc(u)}" target="_blank" rel="noopener">🔗 商品ページ${a.length > 1 ? n + 1 : ""}</a>`).join("")}</div>` : ""}
         </div>
       </div>`).join("");
   }).join("");
   document.getElementById("list").innerHTML = html || '<p class="msg">アイテムはまだありません</p>';
 }
 
-// GitHub Pages の URL (ユーザー名.github.io/リポジトリ名) から編集リンクを作る
-function setEditLink() {
-  const a = document.getElementById("editLink");
-  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
-  const repo = location.pathname.split("/").filter(Boolean)[0];
-  if (m && repo) a.href = `https://github.com/${m[1]}/${repo}/edit/main/${FILE}`;
-  else a.hidden = true;
-}
-
 let data;
 (async () => {
-  setEditLink();
   document.getElementById("showDone").onchange = () => data && render(data);
   try {
     const res = await fetch(FILE + "?t=" + Date.now(), { cache: "no-store" });
