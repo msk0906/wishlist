@@ -40,7 +40,7 @@ h2 {
 .body { flex: 1; min-width: 0; }
 .row { display: flex; justify-content: space-between; gap: 8px; }
 .name { font-weight: 600; overflow-wrap: anywhere; }
-.price { flex: none; font-variant-numeric: tabular-nums; color: var(--sub); font-size: .9rem; }
+.price { margin-left: auto; flex: none; font-variant-numeric: tabular-nums; color: var(--sub); font-size: .9rem; }
 .memo { color: var(--sub); font-size: .88rem; margin-top: 2px; overflow-wrap: anywhere; }
 .memo a { color: var(--accent); }
 .badge {
@@ -49,6 +49,29 @@ h2 {
 }
 .toggle { margin: 16px 2px; color: var(--sub); font-size: .9rem; display: flex; align-items: center; gap: 6px; }
 .msg { text-align: center; color: var(--sub); padding: 40px 0; }
+.by {
+  margin-left: auto; flex: none; font-size: .75rem; font-weight: 700;
+  padding: 1px 8px; border-radius: 999px; align-self: center;
+}
+.by.p0 { background: #e3f0ff; color: #2b62c4; }
+.by.p1 { background: #ffe6ef; color: #c43b6e; }
+.by.p2 { background: #e5f6ea; color: #2f8a4c; }
+.by.p3 { background: #f1e8ff; color: #7448c4; }
+@media (prefers-color-scheme: dark) {
+  .by.p0 { background: #1f3354; color: #8db6ff; }
+  .by.p1 { background: #4a2233; color: #ff9cc0; }
+  .by.p2 { background: #1f3d2a; color: #8fdca8; }
+  .by.p3 { background: #33264d; color: #c3a6ff; }
+}
+.label { font-size: .75rem; font-weight: 700; color: var(--accent); margin: 8px 0 2px; }
+.label:first-child { margin-top: 0; }
+.spec { margin: 0; padding-left: 1.2em; font-size: .88rem; }
+.item.has-detail { cursor: pointer; }
+.row .name + .arrow { margin-left: auto; }
+.arrow { flex: none; color: var(--sub); font-size: .8rem; transition: transform .2s; }
+.item.open .arrow { transform: rotate(180deg); }
+.detail { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.item.open .detail { display: block; }
 .points { list-style: none; margin: 6px 0 0; padding: 0; font-size: .88rem; }
 .points li { display: flex; gap: 6px; overflow-wrap: anywhere; }
 .points li::before { flex: none; font-weight: 700; width: 1em; text-align: center; }
