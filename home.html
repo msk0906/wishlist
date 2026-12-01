@@ -4,14 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>自宅用 欲しいものリスト</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="home" data-file="lists/home.md">
 <div class="wrap">
   <h1>🏠 自宅用 欲しいものリスト</h1>
-  <div class="summary"><span id="count"></span></div>
+  <div class="summary"><span id="count"></span><span class="me" id="me"></span></div>
   <div id="list"><p class="msg">読み込み中…</p></div>
-  <label class="toggle"><input type="checkbox" id="showDone"> 購入済みも表示</label></div>
-<script src="app.js"></script>
+  <label class="toggle"><input type="checkbox" id="showDone"> 購入済みも表示</label>
+</div>
+<a class="fab" href="add.html?list=home">＋ 追加</a>
+
+<!-- 詳細シート -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel">
+    <button class="sheet-close" aria-label="閉じる">×</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- 初回だけ：名前の登録 -->
+<div class="sheet register" id="register" hidden>
+  <div class="sheet-panel">
+    <h3>はじめまして 👋</h3>
+    <p class="lead">あなたの名前を登録してください。<br>追加したものに名前が表示されます。<br>（このスマホに保存され、次回からは入力不要です）</p>
+    <input class="input" id="regName" placeholder="名前（ニックネームでもOK）" maxlength="10">
+    <button class="btn" id="regBtn">はじめる</button>
+  </div>
+</div>
+<script src="app.js?v=2"></script>
 </body>
 </html>

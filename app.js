@@ -48,44 +48,88 @@ function render(groups) {
   const todo = all.filter(i => !i.done);
   document.getElementById("count").textContent = `未購入 ${todo.length} 件 / 購入済み ${all.length - todo.length} 件`;
 
+  const shown = [];
   const html = groups.map(g => {
     const items = g.items.filter(i => showDone || !i.done)
       .sort((a, b) => (a.done - b.done) || (b.star - a.star));
     if (!items.length) return "";
-    return (g.title ? `<h2>${esc(g.title)}</h2>` : "") + items.map(i => {
+    return (g.title ? `<h2>${esc(g.title)}</h2>` : "") + '<div class="grid">' + items.map(i => {
+      i.category = g.title;
       const by = i.by[0];
-      const hasDetail = i.spec.length || i.memo.length || i.good.length || i.bad.length || i.urls.some(isUrl);
       return `
-      <div class="item${i.done ? " done" : ""}${hasDetail ? " has-detail" : ""}">
-        <div class="check">${i.done ? "✓" : ""}</div>
-        <div class="body">
-          <div class="row">
-            <span class="name">${i.star ? '<span class="badge">優先</span>' : ""}${esc(i.name)}</span>
-            ${by ? `<span class="by ${personClass(by)}">${esc(by)}</span>` : ""}
-            <span class="arrow"${hasDetail ? "" : ' style="visibility:hidden"'}>▾</span>
-          </div>
-          ${hasDetail ? `<div class="detail">
-          ${i.spec.length ? `<div class="label">ほしい性能</div><ul class="spec">${
-            i.spec.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-          ${i.good.length || i.bad.length ? `<div class="label">いいところ・気になるところ</div><ul class="points">${
-            i.good.map(t => `<li class="good">${esc(t)}</li>`).join("") +
-            i.bad.map(t => `<li class="bad">${esc(t)}</li>`).join("")}</ul>` : ""}
-          ${i.memo.length ? `<div class="label">メモ</div>${i.memo.map(t => `<div class="memo">${linkify(t)}</div>`).join("")}` : ""}
-          ${i.urls.some(isUrl) ? `<div class="links">${
-            i.urls.filter(isUrl).map((u, n, a) =>
-              `<a href="${esc(u)}" target="_blank" rel="noopener">🔗 商品ページ${a.length > 1 ? n + 1 : ""}</a>`).join("")}</div>` : ""}
-          </div>` : ""}
-        </div>
-      </div>`;
-    }).join("");
+      <button class="tile${i.done ? " done" : ""}${i.star ? " star" : ""}" data-i="${shown.push(i) - 1}">
+        ${i.star ? '<span class="badge">優先</span>' : ""}
+        <span class="tile-name">${esc(i.name)}</span>
+        <span class="tile-foot">
+          ${by ? `<span class="by ${personClass(by)}">${esc(by)}</span>` : ""}
+          ${i.urls.some(isUrl) ? '<span class="has-url" title="候補あり">🔗</span>' : ""}
+          ${i.done ? '<span class="done-mark">購入済み</span>' : ""}
+        </span>
+      </button>`;
+    }).join("") + "</div>";
   }).join("");
   const list = document.getElementById("list");
   list.innerHTML = html || '<p class="msg">アイテムはまだありません</p>';
-  // 項目をタップすると詳細を開閉（リンクのタップは除く）
-  list.querySelectorAll(".item.has-detail").forEach(el => el.onclick = e => {
-    if (!e.target.closest("a")) el.classList.toggle("open");
-  });
+  // タイルをタップすると詳細を表示
+  list.querySelectorAll(".tile").forEach(el => el.onclick = () => openSheet(shown[el.dataset.i]));
 }
+
+// 詳細シート（下から出てくる）
+function openSheet(i) {
+  const by = i.by[0];
+  const urls = i.urls.filter(isUrl);
+  document.getElementById("sheetBody").innerHTML = `
+    <div class="sheet-head">
+      ${i.star ? '<span class="badge">優先</span>' : ""}
+      <h3>${esc(i.name)}</h3>
+    </div>
+    <div class="sheet-meta">
+      ${by ? `<span class="by ${personClass(by)}">${esc(by)}</span>` : ""}
+      ${i.category ? `<span>${esc(i.category)}</span>` : ""}
+      ${i.done ? "<span>購入済み</span>" : ""}
+    </div>
+    ${i.spec.length ? `<div class="label">ほしい性能</div><ul class="spec">${
+      i.spec.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${i.good.length || i.bad.length ? `<div class="label">良いトコ・悪いトコ</div><ul class="points">${
+      i.good.map(t => `<li class="good">${esc(t)}</li>`).join("") +
+      i.bad.map(t => `<li class="bad">${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${i.memo.length ? `<div class="label">メモ</div>${i.memo.map(t => `<div class="memo">${linkify(t)}</div>`).join("")}` : ""}
+    ${urls.length ? `<div class="label">候補の商品</div><div class="links">${
+      urls.map((u, n) => `<a href="${esc(u)}" target="_blank" rel="noopener">🔗 商品ページ${urls.length > 1 ? n + 1 : ""}</a>`).join("")}</div>` : ""}
+    ${!i.spec.length && !i.good.length && !i.bad.length && !i.memo.length && !urls.length
+      ? '<p class="msg" style="padding:16px 0">詳細はまだありません</p>' : ""}`;
+  document.getElementById("sheet").hidden = false;
+}
+function closeSheet() { document.getElementById("sheet").hidden = true; }
+
+// 自宅用ページ：初回だけ名前を登録（このスマホに保存）
+const NAME_KEY = "wishlist-name";
+function setupName() {
+  if (!document.body.classList.contains("home")) return;
+  const reg = document.getElementById("register");
+  const me = document.getElementById("me");
+  const show = () => {
+    const name = localStorage.getItem(NAME_KEY);
+    reg.hidden = !!name;
+    me.innerHTML = name ? `👤 ${esc(name)} <a href="#" id="changeName">変更</a>` : "";
+    if (name) document.getElementById("changeName").onclick = e => {
+      e.preventDefault();
+      document.getElementById("regName").value = name;
+      reg.hidden = false;
+    };
+  };
+  document.getElementById("regBtn").onclick = () => {
+    const v = document.getElementById("regName").value.trim();
+    if (!v) return document.getElementById("regName").focus();
+    localStorage.setItem(NAME_KEY, v);
+    show();
+  };
+  show();
+}
+setupName();
+document.getElementById("sheet").onclick = e => {
+  if (e.target.id === "sheet" || e.target.closest(".sheet-close")) closeSheet();
+};
 
 let data;
 (async () => {

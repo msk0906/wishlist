@@ -64,8 +64,80 @@ h2 {
   .by.p3 { background: #33264d; color: #c3a6ff; }
 }
 .label { font-size: .75rem; font-weight: 700; color: var(--accent); margin: 8px 0 2px; }
-.label:first-child { margin-top: 0; }
 .spec { margin: 0; padding-left: 1.2em; font-size: .88rem; }
+/* 一覧：タイル */
+.wrap { padding-bottom: 100px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.me { flex: none; font-size: .82rem; color: var(--sub); }
+.me a { color: var(--accent); margin-left: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  min-height: 84px; padding: 12px; text-align: left; cursor: pointer;
+  background: var(--card); color: var(--text); font: inherit;
+  border: 1px solid var(--line); border-radius: 14px;
+}
+.tile.star { border-color: var(--accent); }
+.tile.done { opacity: .45; }
+.tile.done .tile-name { text-decoration: line-through; }
+.tile .badge { margin: 0; }
+.tile-name { font-weight: 700; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+.tile-foot { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--sub); }
+.tile-foot .by { margin: 0; }
+/* 詳細シート */
+.sheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet-panel {
+  position: relative; width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto;
+  background: var(--bg); border-radius: 18px 18px 0 0; padding: 20px 20px 32px;
+  animation: up .2s ease-out;
+}
+@keyframes up { from { transform: translateY(40px); } }
+.sheet-close {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%;
+  border: 0; background: var(--line); color: var(--text); font-size: 1.1rem; cursor: pointer;
+}
+.sheet-head { display: flex; align-items: center; gap: 8px; padding-right: 40px; }
+.sheet-head h3 { margin: 0; font-size: 1.3rem; }
+.sheet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; font-size: .82rem; color: var(--sub); }
+.sheet-meta .by { margin: 0; }
+.sheet .label { margin-top: 16px; }
+.register h3 { margin: 0 0 8px; }
+/* 追加ボタン（一覧ページ右下） */
+.fab {
+  position: fixed; right: 20px; bottom: 24px; z-index: 2;
+  background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
+  padding: 14px 20px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+}
+/* 入力画面 */
+[hidden] { display: none !important; }
+.back { display: inline-block; color: var(--sub); text-decoration: none; font-size: .9rem; margin-bottom: 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
+.lead { margin: 0 0 12px; font-size: .92rem; }
+.who { color: var(--sub); font-size: .88rem; margin: 12px 2px 4px; }
+.who b { color: var(--text); }
+.who a { color: var(--accent); margin-left: 6px; }
+.f-label { display: block; font-size: .85rem; font-weight: 700; margin: 16px 2px 6px; }
+.req { font-size: .7rem; color: #fff; background: #d04848; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+.hint { font-size: .75rem; color: var(--sub); font-weight: 400; margin-left: 4px; }
+.input {
+  width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+.input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+textarea.input { resize: vertical; }
+#newCategory { margin-top: 8px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair-head { font-size: .8rem; font-weight: 700; margin: 0 2px 4px; }
+.pair-head.good { color: #2f9e5a; }
+.pair-head.bad { color: #d04848; }
+.check-row { display: flex; align-items: center; gap: 8px; margin: 16px 2px 0; font-size: .92rem; }
+.more { margin-top: 20px; }
+.more summary { color: var(--accent); font-weight: 700; font-size: .9rem; cursor: pointer; }
+.btn {
+  display: block; width: 100%; margin-top: 24px; padding: 14px; border: 0; border-radius: 12px;
+  background: var(--accent); color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
+}
+.card .btn { margin-top: 12px; }
 .item.has-detail { cursor: pointer; }
 .row .name + .arrow { margin-left: auto; }
 .arrow { flex: none; color: var(--sub); font-size: .8rem; transition: transform .2s; }

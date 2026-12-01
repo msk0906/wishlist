@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>欲しいものを追加</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" id="back" href="home.html">‹ 一覧に戻る</a>
+  <h1 id="title">欲しいものを追加</h1>
+
+  <!-- 初回だけ表示：名前の登録 -->
+  <div class="card" id="register" hidden>
+    <p class="lead">はじめに、あなたの名前を登録してください。<br>追加したものに名前が表示されます（このスマホに保存され、次回からは入力不要です）。</p>
+    <input class="input" id="regName" placeholder="例：たろう" maxlength="10">
+    <button class="btn" id="regBtn">登録する</button>
+  </div>
+
+  <form id="form" hidden>
+    <div class="who" id="who"></div>
+
+    <label class="f-label">物の名前 <span class="req">必須</span></label>
+    <input class="input" id="name" placeholder="例：加湿器" required>
+
+    <label class="f-label">カテゴリ <span class="hint">任意</span></label>
+    <select class="input" id="category"></select>
+    <input class="input" id="newCategory" placeholder="新しいカテゴリ名" hidden>
+
+    <label class="check-row"><input type="checkbox" id="star"> 優先（早めに欲しい）</label>
+
+    <label class="f-label">ほしい性能 <span class="hint">1行に1つ</span></label>
+    <textarea class="input" id="spec" rows="3" placeholder="例：寝室で使える静かさ&#10;お手入れが簡単"></textarea>
+
+    <details class="more">
+      <summary>候補の商品も書く</summary>
+      <label class="f-label">商品ページのURL <span class="hint">1行に1つ</span></label>
+      <textarea class="input" id="urls" rows="2" placeholder="https://..."></textarea>
+
+      <label class="f-label">良いトコ・悪いトコ <span class="hint">1行に1つ</span></label>
+      <div class="pair">
+        <div>
+          <div class="pair-head good">＋ 良いトコ</div>
+          <textarea class="input" id="good" rows="3" placeholder="例：静か"></textarea>
+        </div>
+        <div>
+          <div class="pair-head bad">－ 悪いトコ</div>
+          <textarea class="input" id="bad" rows="3" placeholder="例：大きい"></textarea>
+        </div>
+      </div>    </details>
+
+    <button class="btn" type="submit">追加する</button>
+  </form>
+</div>
+<script src="add.js?v=2"></script>
+</body>
+</html>
